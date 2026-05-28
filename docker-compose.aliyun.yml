@@ -1,0 +1,32 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: project1-ai-customer-service-backend
+    env_file:
+      - .env.server
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8001
+    ports:
+      - "127.0.0.1:18001:8001"
+    volumes:
+      - ./knowledge_base:/app/knowledge_base
+      - ./chroma_db:/app/chroma_db
+      - ./conversations.db:/app/conversations.db
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /project1
+        VITE_BASE_PATH: /project1/
+    container_name: project1-ai-customer-service-frontend
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:18002:80"
+    restart: unless-stopped
